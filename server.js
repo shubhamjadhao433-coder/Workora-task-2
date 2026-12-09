@@ -3,13 +3,17 @@
 // Start it with "npm run dev", then open http://localhost:3000
 
 const path = require('node:path');
+const os = require('node:os');
 const crypto = require('node:crypto');
 const express = require('express');
 const { createStore } = require('./store');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const profiles = createStore(path.join(__dirname, 'data', 'profiles.json'), []);
+const dataDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'profile-cards-data')
+  : path.join(__dirname, 'data');
+const profiles = createStore(path.join(dataDir, 'profiles.json'), []);
 
 const LIMITS = { name: 60, bio: 280, skills: 8, skill: 24 };
 const COLORS = ['#4f46e5', '#0f766e', '#b45309', '#be185d', '#1d4ed8', '#6d28d9', '#047857', '#9f1239'];
@@ -257,6 +261,10 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: status >= 500 ? 'Something went wrong on the server.' : err.message });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Profile Cards is running at http://0.0.0.0:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Profile Cards is running at http://0.0.0.0:${PORT}`);
+  });
+}
+
+module.exports = app;
