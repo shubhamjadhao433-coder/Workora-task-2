@@ -1,0 +1,5 @@
+{
+  "name": "Profile Cards",
+  "description": "A form that becomes a shareable profile card: server-side checks, tidying and HTML (Workora practice task)",
+  "requestFramePermissions": []
+}
